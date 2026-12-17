@@ -1,0 +1,27 @@
+# Lobisomem (Werewolf)
+
+Jogo de papéis secretos para jogar com amigos no mesmo lugar, cada um no seu celular. O app é o narrador.
+
+## Rodar localmente
+
+```bash
+npm install
+npm start        # http://localhost:3000 (porta via variável PORT)
+npm test         # testes unitários e de integração
+```
+
+Para jogar em rede local, abra `http://<IP-do-seu-PC>:3000` nos celulares (mesma Wi-Fi).
+
+## Como jogar
+
+1. Uma pessoa cria a sala e passa o código de 4 letras; os outros entram com o código (mínimo 5 jogadores).
+2. A anfitriã inicia. Cada celular mostra o papel secreto.
+3. **Noite:** todos fecham os olhos. Lobisomens escolhem a vítima, o Vidente investiga alguém, o Médico protege alguém (pode se proteger, mas não a mesma pessoa duas noites seguidas).
+4. **Dia:** o app anuncia quem morreu. Discutam pessoalmente e votem no celular; o mais votado sai (empate = ninguém).
+5. Aldeões vencem eliminando todos os lobisomens; lobisomens vencem ao igualar os aldeões.
+
+Lobisomens: 1 (5–7 jogadores), 2 (8–11), 3 (12+). Sempre 1 Vidente e 1 Médico.
+
+## Publicar (hospedagem gratuita, ex.: Render)
+
+Crie um Web Service apontando para este repositório: build `npm install`, start `npm start`. A porta vem de `PORT`. O estado das salas fica em memória: reiniciar o serviço apaga as partidas em andamento, e planos gratuitos dormem após inatividade.
