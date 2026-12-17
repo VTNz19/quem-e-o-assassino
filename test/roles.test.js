@@ -29,3 +29,12 @@ test('fewer than 5 players throws', () => {
   assert.equal(MIN_PLAYERS, 5);
   assert.throws(() => buildRoleList(4));
 });
+
+test('kamikaze option swaps exactly one villager for a kamikaze', () => {
+  const list = buildRoleList(8, Math.random, { kamikaze: true });
+  assert.equal(list.length, 8);
+  assert.equal(count(list, 'kamikaze'), 1);
+  assert.equal(count(list, 'villager'), 8 - 2 - 2 - 1);
+  assert.equal(count(buildRoleList(8), 'kamikaze'), 0);
+  assert.equal(count(buildRoleList(5, Math.random, { kamikaze: true }), 'kamikaze'), 1);
+});

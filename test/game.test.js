@@ -160,3 +160,50 @@ test('state is never mutated by actions', () => {
   const g = night1(); // already deep-frozen: any mutation would throw in strict mode
   assert.doesNotThrow(() => submitNight(g, 'p2', 'p1', rng0));
 });
+
+// ---- kamikaze (optional role) ----
+function kamikazeGame() {
+  const base = night1(['wolf', 'seer', 'doctor', 'kamikaze', 'villager']);
+  return base;
+}
+
+test('setOption: only the host, only in the lobby, only known boolean options', async () => {
+  const { setOption } = await import('../src/game.js');
+  const l = lobby();
+  assert.equal(l.options.kamikaze, false);
+  assert.equal(setOption(l, 'p1', 'kamikaze', true).options.kamikaze, true);
+  assert.throws(() => setOption(l, 'p2', 'kamikaze', true), /anfitri/i);
+  assert.throws(() => setOption(l, 'p1', 'hack', true), /opção/i);
+  assert.throws(() => setOption(l, 'p1', 'kamikaze', 'yes'), /opção/i);
+  assert.throws(() => setOption(night1(), 'p1', 'kamikaze', true), /começou/i);
+});
+
+test('startGame with the kamikaze option deals one kamikaze', async () => {
+  const { setOption } = await import('../src/game.js');
+  const g = startGame(setOption(lobby(), 'p1', 'kamikaze', true), 'p1', rng0);
+  assert.equal(g.players.filter((p) => p.role === 'kamikaze').length, 1);
+  const off = startGame(lobby(), 'p1', rng0);
+  assert.equal(off.players.filter((p) => p.role === 'kamikaze').length, 0);
+});
+
+test('kamikaze voted out by the vote wins alone and ends the game', () => {
+  let g = fullNight(kamikazeGame(), 'p5', 'p5'); // p5 saved, nobody dies
+  for (const id of ['p1', 'p2', 'p3', 'p5']) g = submitVote(g, id, 'p4');
+  g = submitVote(g, 'p4', 'p1');
+  assert.equal(g.phase, 'ended');
+  assert.equal(g.winner, 'kamikaze');
+});
+
+test('kamikaze killed at night does not win and the game goes on', () => {
+  const g = fullNight(kamikazeGame(), 'p4', 'p5');
+  assert.equal(g.lastNight.killedId, 'p4');
+  assert.equal(g.winner, null);
+  assert.equal(g.phase, 'day');
+});
+
+test('a living kamikaze counts as a civil for the assassins parity', () => {
+  const g0 = kamikazeGame();
+  const base = { ...g0, players: g0.players.map((p) => ({ ...p, alive: ['p1', 'p4', 'p5'].includes(p.id) })) };
+  const g = submitNight(deepFreeze(base), 'p1', 'p5', rng0); // p1 + kamikaze left
+  assert.equal(g.winner, 'wolves');
+});

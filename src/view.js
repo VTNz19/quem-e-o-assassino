@@ -22,6 +22,7 @@ export function viewFor(game, playerId) {
     round: game.round,
     you: { id: me.id, name: me.name, role: me.role, alive: me.alive, isHost: me.id === game.hostId },
     players: game.players.map((p) => publicPlayer(game, p)),
+    options: game.options,
     needsAction: needsAction(game, me),
     lastNight: game.lastNight ?? undefined,
     lastVote: game.lastVote ?? undefined,

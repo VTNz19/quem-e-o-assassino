@@ -85,3 +85,11 @@ test('after the game ends every role is revealed', () => {
 test('unknown player id throws', () => {
   assert.throws(() => viewFor(night1(), 'ghost'));
 });
+
+test('options are visible to everyone in the lobby', async () => {
+  const { setOption } = await import('../src/game.js');
+  let g = createGame('p1');
+  ['p1', 'p2'].forEach((id, i) => { g = addPlayer(g, id, `N${i}`); });
+  g = setOption(g, 'p1', 'kamikaze', true);
+  assert.deepEqual(viewFor(g, 'p2').options, { kamikaze: true });
+});

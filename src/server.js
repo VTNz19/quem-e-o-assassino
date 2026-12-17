@@ -72,9 +72,9 @@ function handle(registry, ws, msg) {
       return attach(registry, ws, registry.createRoom(msg.name));
     case 'join': return attach(registry, ws, registry.joinRoom(msg.code, msg.name, msg.token));
     case 'resume': return attach(registry, ws, registry.resumeRoom(msg.code, msg.token));
-    case 'start': case 'night': case 'vote': {
+    case 'start': case 'night': case 'vote': case 'option': {
       if (!ws.seat) throw new Error('Entre em uma sala primeiro.');
-      registry.applyAction(ws.seat.code, ws.seat.playerId, { type: msg.type, target: msg.target });
+      registry.applyAction(ws.seat.code, ws.seat.playerId, { type: msg.type, target: msg.target, key: msg.key, value: msg.value });
       return broadcast(registry.getRoom(ws.seat.code));
     }
     default: throw new Error('Mensagem desconhecida.');

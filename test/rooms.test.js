@@ -77,3 +77,10 @@ test('sweep removes rooms idle for over an hour with no connections, keeps other
   assert.equal(reg.getRoom(idle.code), undefined);
   assert.ok(reg.getRoom(busy.code));
 });
+
+test('option action goes through the registry (host only)', () => {
+  const { reg, host, guests } = roomWith(5);
+  reg.applyAction(host.code, host.playerId, { type: 'option', key: 'kamikaze', value: true });
+  assert.equal(reg.getRoom(host.code).game.options.kamikaze, true);
+  assert.throws(() => reg.applyAction(host.code, guests[0].playerId, { type: 'option', key: 'kamikaze', value: false }), /anfitri/i);
+});

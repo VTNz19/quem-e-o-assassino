@@ -1,4 +1,4 @@
-const ROLES = { villager: 'Civil', wolf: 'Assassino', seer: 'Investigador', doctor: 'Anjo' };
+const ROLES = { villager: 'Civil', wolf: 'Assassino', seer: 'Investigador', doctor: 'Anjo', kamikaze: 'Kamikaze' };
 const SESSION_KEY = 'werewolf-session';
 const app = document.getElementById('app');
 const toast = document.getElementById('toast');
@@ -61,7 +61,7 @@ function homeScreen() {
   const name = el('input', { placeholder: 'Seu apelido', maxLength: 16, autocomplete: 'off' });
   const code = el('input', { placeholder: 'Código da sala', maxLength: 4, autocapitalize: 'characters' });
   return [
-    text('h1', '🐺 Lobisomem'),
+    text('h1', '🔪 Quem é o Assassino?'),
     el('div', { className: 'card' }, name,
       el('button', { textContent: 'Criar sala', onclick: () => send({ type: 'create', name: name.value }) })),
     el('div', { className: 'card' }, code,
@@ -83,6 +83,14 @@ function lobbyScreen(v, code) {
     text('p', 'Código da sala', 'muted center'),
     text('div', code ?? '----', 'code'),
     el('div', { className: 'card' }, text('h2', `Jogadores (${v.players.length})`), playerList(v)),
+    el('label', { className: 'card option' },
+      el('input', {
+        type: 'checkbox',
+        checked: v.options.kamikaze,
+        disabled: !v.you.isHost,
+        onchange: (e) => send({ type: 'option', key: 'kamikaze', value: e.target.checked }),
+      }),
+      text('span', 'Incluir o Kamikaze (opcional)')),
     v.you.isHost
       ? el('button', { textContent: enough ? 'Iniciar jogo' : 'Mínimo de 5 jogadores', disabled: !enough, onclick: () => send({ type: 'start' }) })
       : text('p', 'Aguardando a anfitriã iniciar…', 'muted center'),
@@ -95,7 +103,10 @@ function targetButtons(v, type, filter) {
     el('li', {}, el('button', { textContent: p.name, className: 'full', disabled: p.id === v.blockedTargetId, onclick: () => send({ type, target: p.id }) }))));
 }
 
-const roleCard = (v) => el('div', { className: 'card' }, text('p', 'Seu papel', 'muted center'), text('div', ROLES[v.you.role], 'role'));
+const GOALS = { kamikaze: 'Seu objetivo: ser eliminado pelos civis na votação. Se os assassinos te matarem, você perde.' };
+
+const roleCard = (v) => el('div', { className: 'card' }, text('p', 'Seu papel', 'muted center'), text('div', ROLES[v.you.role], 'role'),
+  GOALS[v.you.role] ? text('p', GOALS[v.you.role], 'muted center') : '');
 
 function voteNews(v, name) {
   const out = v.lastVote.eliminatedId;
@@ -140,7 +151,7 @@ function dayScreen(v) {
 }
 
 function endedScreen(v) {
-  const won = v.winner === 'villagers' ? 'Os civis venceram!' : 'Os assassinos venceram!';
+  const won = { villagers: 'Os civis venceram!', wolves: 'Os assassinos venceram!', kamikaze: 'O Kamikaze venceu!' }[v.winner];
   return [text('div', won, 'win'), el('div', { className: 'card' }, text('h3', 'Papéis revelados'), playerList(v)),
     el('button', { className: 'secondary', textContent: 'Sair', onclick: () => { clearSession(); location.reload(); } })];
 }

@@ -10,6 +10,7 @@ export function createGame(hostId) {
   return {
     hostId,
     phase: 'lobby',
+    options: { kamikaze: false },
     round: 0,
     players: [],
     nightActions: {},
@@ -68,13 +69,20 @@ export function startGame(game, byId, rng = secureRandom) {
   if (game.players.length < MIN_PLAYERS) {
     throw new Error(`São necessários pelo menos ${MIN_PLAYERS} jogadores.`);
   }
-  const roles = buildRoleList(game.players.length, rng);
+  const roles = buildRoleList(game.players.length, rng, game.options);
   return {
     ...game,
     phase: 'night',
     round: 1,
     players: game.players.map((p, i) => ({ ...p, role: roles[i] })),
   };
+}
+
+export function setOption(game, byId, key, value) {
+  if (game.phase !== 'lobby') throw new Error('A partida já começou.');
+  if (byId !== game.hostId) throw new Error('Só a anfitriã pode mudar as opções.');
+  if (!(key in game.options) || typeof value !== 'boolean') throw new Error('Opção inválida.');
+  return { ...game, options: { ...game.options, [key]: value } };
 }
 
 export function checkWinner(game) {
@@ -153,7 +161,8 @@ function resolveVote(game) {
   const eliminatedId = leaders.length === 1 ? leaders[0] : null;
   const players = game.players.map((p) => (p.id === eliminatedId ? { ...p, alive: false } : p));
   const next = { ...game, players, lastVote: { eliminatedId } };
-  const winner = checkWinner(next);
+  const eliminated = players.find((p) => p.id === eliminatedId);
+  const winner = eliminated?.role === 'kamikaze' ? 'kamikaze' : checkWinner(next);
   if (winner) return { ...next, phase: 'ended', winner };
   return {
     ...next,

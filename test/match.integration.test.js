@@ -145,3 +145,17 @@ test('duplicate nickname and acting before entering a room are refused', async (
   await lone.waitFor((m) => m.type === 'error');
   [dup, lone, ...all].forEach((c) => c.close());
 });
+
+test('host toggles the kamikaze option in the lobby; everyone sees it; non-host is refused', async () => {
+  const { host, all } = await newRoom(5);
+  await host.state((v) => v.players.length === 5);
+  await host.send({ type: 'option', key: 'kamikaze', value: true });
+  const views = await Promise.all(all.map((c) => c.state((v) => v.options.kamikaze === true)));
+  assert.equal(views.length, 5);
+  await all[1].send({ type: 'option', key: 'kamikaze', value: false });
+  assert.match((await all[1].waitFor((m) => m.type === 'error')).message, /anfitri/i);
+  await host.send({ type: 'start' });
+  const started = await Promise.all(all.map((c) => c.state((v) => v.phase === 'night')));
+  assert.equal(started.filter((v) => v.you.role === 'kamikaze').length, 1);
+  all.forEach((c) => c.close());
+});

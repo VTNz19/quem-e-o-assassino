@@ -17,7 +17,7 @@ function shuffle(list, rng) {
   return out;
 }
 
-export function buildRoleList(playerCount, rng = secureRandom) {
+export function buildRoleList(playerCount, rng = secureRandom, { kamikaze = false } = {}) {
   if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS) {
     throw new Error(`São necessários pelo menos ${MIN_PLAYERS} jogadores.`);
   }
@@ -26,7 +26,8 @@ export function buildRoleList(playerCount, rng = secureRandom) {
     ...Array(wolves).fill('wolf'),
     'seer',
     'doctor',
-    ...Array(playerCount - wolves - 2).fill('villager'),
+    ...(kamikaze ? ['kamikaze'] : []),
+    ...Array(playerCount - wolves - 2 - (kamikaze ? 1 : 0)).fill('villager'),
   ];
   return shuffle(roles, rng);
 }

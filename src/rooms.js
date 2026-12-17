@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  createGame, addPlayer, startGame, submitNight, submitVote, normalizeName,
+  createGame, addPlayer, startGame, submitNight, submitVote, normalizeName, setOption,
 } from './game.js';
 import { secureRandom } from './random.js';
 
@@ -91,6 +91,7 @@ export function createRegistry(rng = secureRandom, { maxRooms = 500 } = {}) {
       case 'start': next = startGame(game, playerId, rng); break;
       case 'night': next = submitNight(game, playerId, action.target, rng); break;
       case 'vote': next = submitVote(game, playerId, action.target); break;
+      case 'option': next = setOption(game, playerId, action.key, action.value); break;
       default: throw new Error('Ação desconhecida.');
     }
     room.game = next;

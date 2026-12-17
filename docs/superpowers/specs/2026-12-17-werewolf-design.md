@@ -1,4 +1,4 @@
-# Jogo tipo Werewolf (Lobisomem) — Design
+# Jogo de papéis secretos — Quem é o Assassino? — Design
 
 Data: 2026-12-17. Status: aprovado pelo usuário.
 

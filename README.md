@@ -1,4 +1,4 @@
-# Lobisomem (Werewolf)
+# Quem é o Assassino?
 
 Jogo de papéis secretos para jogar com amigos no mesmo lugar, cada um no seu celular. O app é o narrador.
 
@@ -21,6 +21,8 @@ Para jogar em rede local, abra `http://<IP-do-seu-PC>:3000` nos celulares (mesma
 5. Civis vencem eliminando todos os assassinos; assassinos vencem ao igualar os civis.
 
 Assassinos: 1 (5–7 jogadores), 2 (8–11), 3 (12+). Sempre 1 Investigador e 1 Anjo.
+
+**Kamikaze (opcional):** a anfitriã liga no lobby. Ele troca um Civil e só ganha se for eliminado pelos civis na votação; nesse caso o jogo acaba na hora e só ele vence. Se os assassinos o matarem à noite, ele perde. Para os assassinos, ele conta como civil.
 
 ## Publicar (hospedagem gratuita, ex.: Render)
 
