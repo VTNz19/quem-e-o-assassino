@@ -19,3 +19,4 @@ li.dead { opacity:.45; text-decoration:line-through; }
 .center { text-align:center; }
 .win { color:var(--ok); font-size:1.6rem; font-weight:800; text-align:center; }
 #toast { position:fixed; left:12px; right:12px; top:12px; background:#7a1f12; color:#fff; padding:12px 14px; border-radius:12px; z-index:10; }
+button.full { width:100%; }

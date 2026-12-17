@@ -10,7 +10,7 @@ npm start        # http://localhost:3000 (porta via variável PORT)
 npm test         # testes unitários e de integração
 ```
 
-Para jogar em rede local, abra `http://<IP-do-seu-PC>:3000` nos celulares (mesma Wi-Fi).
+Para jogar em rede local, abra `http://<IP-do-seu-PC>:3000` nos celulares (mesma Wi-Fi). Em rede local a conexão não é criptografada: use uma Wi-Fi em que você confia e prefira a versão publicada em https para jogar com estranhos.
 
 ## Como jogar
 

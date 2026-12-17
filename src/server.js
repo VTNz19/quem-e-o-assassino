@@ -13,6 +13,15 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
 };
 
+const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+};
+const RATE_WINDOW_MS = 1000;
+const RATE_MAX = 20;
+
 async function serveStatic(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -20,36 +29,49 @@ async function serveStatic(req, res) {
     const file = path.resolve(PUBLIC_DIR, `.${rel}`);
     if (!file.startsWith(PUBLIC_DIR + path.sep)) throw new Error('forbidden');
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+      ...SECURITY_HEADERS,
+    });
     res.end(body);
   } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
     res.end('Não encontrado');
   }
 }
 
 const send = (ws, msg) => { if (ws.readyState === 1) ws.send(JSON.stringify(msg)); };
 
+// Only sends when this recipient's view actually changed, so frame timing/count
+// does not reveal what other players did during the night.
 function broadcast(room) {
   for (const [playerId, ws] of room.conns) {
-    send(ws, { type: 'state', view: viewFor(room.game, playerId) });
+    const frame = JSON.stringify({ type: 'state', view: viewFor(room.game, playerId) });
+    if (ws.lastFrame === frame || ws.readyState !== 1) continue;
+    ws.lastFrame = frame;
+    ws.send(frame);
   }
 }
 
 function attach(registry, ws, joined) {
+  if (ws.seat) throw new Error('Você já está em uma sala.');
   const room = registry.getRoom(joined.code);
   const old = room.conns.get(joined.playerId);
   if (old && old !== ws) old.close(4000, 'replaced');
   room.conns.set(joined.playerId, ws);
   ws.seat = { code: joined.code, playerId: joined.playerId };
+  ws.lastFrame = undefined;
   send(ws, { type: 'joined', ...joined });
   broadcast(room);
 }
 
 function handle(registry, ws, msg) {
   switch (msg?.type) {
-    case 'create': return attach(registry, ws, registry.createRoom(msg.name));
+    case 'create':
+      if (ws.seat) throw new Error('Você já está em uma sala.');
+      return attach(registry, ws, registry.createRoom(msg.name));
     case 'join': return attach(registry, ws, registry.joinRoom(msg.code, msg.name, msg.token));
+    case 'resume': return attach(registry, ws, registry.resumeRoom(msg.code, msg.token));
     case 'start': case 'night': case 'vote': {
       if (!ws.seat) throw new Error('Entre em uma sala primeiro.');
       registry.applyAction(ws.seat.code, ws.seat.playerId, { type: msg.type, target: msg.target });
@@ -59,18 +81,37 @@ function handle(registry, ws, msg) {
   }
 }
 
+function sameOrigin(info) {
+  if (!info.origin) return true;
+  try { return new URL(info.origin).host === info.req.headers.host; } catch { return false; }
+}
+
+function tooFast(ws) {
+  const now = Date.now();
+  if (!ws.window || now - ws.window.start > RATE_WINDOW_MS) ws.window = { start: now, count: 0 };
+  ws.window.count += 1;
+  return ws.window.count > RATE_MAX;
+}
+
 export function startServer(port = 0) {
   const registry = createRegistry();
   const server = http.createServer(serveStatic);
-  const wss = new WebSocketServer({ server, maxPayload: 4096 });
+  const wss = new WebSocketServer({ server, maxPayload: 4096, verifyClient: sameOrigin });
+  wss.on('error', () => {});
 
   wss.on('connection', (ws) => {
+    ws.on('error', () => ws.terminate());
     ws.on('message', (data) => {
+      if (tooFast(ws)) { ws.close(1008, 'rate limit'); return; }
       try {
         handle(registry, ws, JSON.parse(data.toString()));
       } catch (err) {
         const known = err?.constructor === Error;
-        send(ws, { type: 'error', message: known ? err.message : 'Mensagem inválida.' });
+        send(ws, {
+          type: 'error',
+          code: known ? err.code : undefined,
+          message: known ? err.message : 'Mensagem inválida.',
+        });
       }
     });
     ws.on('close', () => {

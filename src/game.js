@@ -1,6 +1,9 @@
 import { buildRoleList, MIN_PLAYERS } from './roles.js';
+import { secureRandom } from './random.js';
 
 const MAX_NAME = 16;
+export const MAX_PLAYERS = 20;
+const HIDDEN_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const ACTING_ROLES = ['wolf', 'seer', 'doctor'];
 
 export function createGame(hostId) {
@@ -36,12 +39,22 @@ function requireAliveTarget(game, id) {
   return t;
 }
 
+export function normalizeName(raw) {
+  if (typeof raw !== 'string') throw new Error('Nome inválido.');
+  const name = raw.normalize('NFKC').trim();
+  const length = [...name].length;
+  if (length < 1 || length > MAX_NAME || HIDDEN_CHARS.test(name)) {
+    throw new Error(`O nome deve ter de 1 a ${MAX_NAME} caracteres visíveis.`);
+  }
+  return name;
+}
+
 export function addPlayer(game, id, rawName) {
   if (game.phase !== 'lobby') throw new Error('A partida já começou.');
-  const name = String(rawName ?? '').trim();
-  if (name.length < 1 || name.length > MAX_NAME) {
-    throw new Error(`O nome deve ter de 1 a ${MAX_NAME} caracteres.`);
+  if (game.players.length >= MAX_PLAYERS) {
+    throw new Error(`A sala está cheia (limite de ${MAX_PLAYERS} jogadores).`);
   }
+  const name = normalizeName(rawName);
   if (game.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
     throw new Error('Esse nome já está em uso na sala.');
   }
@@ -49,7 +62,7 @@ export function addPlayer(game, id, rawName) {
   return { ...game, players: [...game.players, { id, name, role: null, alive: true }] };
 }
 
-export function startGame(game, byId, rng = Math.random) {
+export function startGame(game, byId, rng = secureRandom) {
   if (game.phase !== 'lobby') throw new Error('A partida já começou.');
   if (byId !== game.hostId) throw new Error('Só a anfitriã pode iniciar o jogo.');
   if (game.players.length < MIN_PLAYERS) {
@@ -112,7 +125,7 @@ function resolveNight(game, rng) {
   return winner ? { ...next, phase: 'ended', winner } : { ...next, phase: 'day' };
 }
 
-export function submitNight(game, playerId, targetId, rng = Math.random) {
+export function submitNight(game, playerId, targetId, rng = secureRandom) {
   if (game.phase !== 'night') throw new Error('Não é de noite.');
   const actor = requireAlive(game, playerId);
   if (!ACTING_ROLES.includes(actor.role)) throw new Error('Seu papel não age à noite.');

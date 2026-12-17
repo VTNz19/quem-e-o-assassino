@@ -30,6 +30,12 @@ export function viewFor(game, playerId) {
   if (me.role === 'wolf') {
     view.wolfMates = game.players.filter((p) => p.role === 'wolf' && p.id !== me.id).map((p) => p.id);
   }
+  if (me.role === 'wolf' && game.phase === 'night') {
+    const picks = Object.fromEntries(game.players
+      .filter((p) => p.role === 'wolf' && p.id !== me.id && game.nightActions[p.id] !== undefined)
+      .map((p) => [p.id, game.nightActions[p.id]]));
+    if (Object.keys(picks).length) view.wolfVotes = picks;
+  }
   if (me.role === 'seer' && game.seerResult) view.seerResult = game.seerResult;
   if (me.role === 'doctor' && game.phase === 'night') {
     view.blockedTargetId = game.lastProtectedId;

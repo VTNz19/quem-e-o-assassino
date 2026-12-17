@@ -1,3 +1,5 @@
+import { secureRandom } from './random.js';
+
 export const MIN_PLAYERS = 5;
 
 function wolfCount(n) {
@@ -15,7 +17,7 @@ function shuffle(list, rng) {
   return out;
 }
 
-export function buildRoleList(playerCount, rng = Math.random) {
+export function buildRoleList(playerCount, rng = secureRandom) {
   if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS) {
     throw new Error(`São necessários pelo menos ${MIN_PLAYERS} jogadores.`);
   }

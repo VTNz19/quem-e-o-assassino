@@ -5,6 +5,7 @@ const toast = document.getElementById('toast');
 
 let ws;
 let view = null;
+let replaced = false;
 let toastTimer;
 
 // --- DOM helpers: always textContent, never innerHTML with player data ---
@@ -37,17 +38,20 @@ function connect() {
   ws = new WebSocket(`${proto}://${location.host}`);
   ws.addEventListener('open', () => {
     const s = loadSession();
-    if (s) send({ type: 'join', code: s.code, token: s.token, name: '' });
+    if (s) send({ type: 'resume', code: s.code, token: s.token });
   });
   ws.addEventListener('message', (e) => onMessage(JSON.parse(e.data)));
-  ws.addEventListener('close', () => setTimeout(connect, 1500));
+  ws.addEventListener('close', (e) => {
+    if (e.code === 4000) { replaced = true; render(); return; } // opened elsewhere: don't fight for the seat
+    setTimeout(connect, 1500);
+  });
 }
 
 function onMessage(msg) {
   if (msg.type === 'joined') saveSession({ code: msg.code, token: msg.token });
   else if (msg.type === 'state') { view = msg.view; render(); }
   else if (msg.type === 'error') {
-    if (!view && /sala/i.test(msg.message)) { clearSession(); render(); }
+    if (msg.code === 'session_invalid' || msg.code === 'room_not_found') { clearSession(); view = null; render(); }
     showError(msg.message);
   }
 }
@@ -88,14 +92,26 @@ function lobbyScreen(v, code) {
 function targetButtons(v, type, filter) {
   const me = v.you.id;
   return el('ul', {}, v.players.filter((p) => p.alive && p.id !== me && filter(p)).map((p) =>
-    el('li', {}, el('button', { textContent: p.name, style: 'width:100%', disabled: p.id === v.blockedTargetId, onclick: () => send({ type, target: p.id }) }))));
+    el('li', {}, el('button', { textContent: p.name, className: 'full', disabled: p.id === v.blockedTargetId, onclick: () => send({ type, target: p.id }) }))));
 }
 
 const roleCard = (v) => el('div', { className: 'card' }, text('p', 'Seu papel', 'muted center'), text('div', ROLES[v.you.role], 'role'));
 
+function voteNews(v, name) {
+  const out = v.lastVote.eliminatedId;
+  return out ? `Na votação, ${name(out)} foi eliminado.` : 'Na votação, houve empate: ninguém foi eliminado.';
+}
+
+function replacedScreen() {
+  return [text('h2', 'Sessão aberta em outro lugar'),
+    text('p', 'Este jogador entrou em outra aba ou aparelho.', 'muted'),
+    el('button', { textContent: 'Usar aqui', onclick: () => { replaced = false; connect(); render(); } })];
+}
+
 function nightScreen(v) {
   const name = (id) => v.players.find((p) => p.id === id)?.name ?? '?';
   const head = [text('h2', `Noite ${v.round}`), roleCard(v)];
+  if (v.lastVote) head.push(text('p', voteNews(v, name), 'center'));
   if (!v.you.alive) return [...head, text('p', 'Você foi eliminado. Observe em silêncio.', 'muted center')];
   if (v.seerResult) {
     head.push(text('p', `${name(v.seerResult.targetId)} ${v.seerResult.isWolf ? 'É' : 'NÃO é'} lobisomem.`, 'center'));
@@ -104,7 +120,8 @@ function nightScreen(v) {
   const role = v.you.role;
   if (role === 'wolf') {
     const mates = (v.wolfMates ?? []).map(name).join(', ');
-    return [...head, text('p', mates ? `Seus parceiros: ${mates}` : 'Você é o único lobisomem.', 'muted'),
+    const picks = Object.entries(v.wolfVotes ?? {}).map(([w, t]) => text('p', `${name(w)} quer matar ${name(t)}`, 'muted'));
+    return [...head, text('p', mates ? `Seus parceiros: ${mates}` : 'Você é o único lobisomem.', 'muted'), ...picks,
       text('h3', 'Escolha a vítima'), targetButtons(v, 'night', (p) => !(v.wolfMates ?? []).includes(p.id))];
   }
   if (role === 'seer') return [...head, text('h3', 'Quem você quer investigar?'), targetButtons(v, 'night', () => true)];
@@ -131,7 +148,8 @@ function endedScreen(v) {
 function render() {
   const s = loadSession();
   let nodes;
-  if (!view) nodes = homeScreen();
+  if (replaced) nodes = replacedScreen();
+  else if (!view) nodes = homeScreen();
   else if (view.phase === 'lobby') nodes = lobbyScreen(view, s?.code);
   else if (view.phase === 'night') nodes = nightScreen(view);
   else if (view.phase === 'day') nodes = dayScreen(view);
