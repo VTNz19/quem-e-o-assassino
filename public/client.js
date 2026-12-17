@@ -1,4 +1,4 @@
-const ROLES = { villager: 'Aldeão', wolf: 'Lobisomem', seer: 'Vidente', doctor: 'Médico' };
+const ROLES = { villager: 'Civil', wolf: 'Assassino', seer: 'Investigador', doctor: 'Anjo' };
 const SESSION_KEY = 'werewolf-session';
 const app = document.getElementById('app');
 const toast = document.getElementById('toast');
@@ -114,14 +114,14 @@ function nightScreen(v) {
   if (v.lastVote) head.push(text('p', voteNews(v, name), 'center'));
   if (!v.you.alive) return [...head, text('p', 'Você foi eliminado. Observe em silêncio.', 'muted center')];
   if (v.seerResult) {
-    head.push(text('p', `${name(v.seerResult.targetId)} ${v.seerResult.isWolf ? 'É' : 'NÃO é'} lobisomem.`, 'center'));
+    head.push(text('p', `${name(v.seerResult.targetId)} ${v.seerResult.isWolf ? 'É' : 'NÃO é'} assassino.`, 'center'));
   }
   if (!v.needsAction) return [...head, text('p', 'Feche os olhos e aguarde…', 'muted center')];
   const role = v.you.role;
   if (role === 'wolf') {
     const mates = (v.wolfMates ?? []).map(name).join(', ');
     const picks = Object.entries(v.wolfVotes ?? {}).map(([w, t]) => text('p', `${name(w)} quer matar ${name(t)}`, 'muted'));
-    return [...head, text('p', mates ? `Seus parceiros: ${mates}` : 'Você é o único lobisomem.', 'muted'), ...picks,
+    return [...head, text('p', mates ? `Seus parceiros: ${mates}` : 'Você é o único assassino.', 'muted'), ...picks,
       text('h3', 'Escolha a vítima'), targetButtons(v, 'night', (p) => !(v.wolfMates ?? []).includes(p.id))];
   }
   if (role === 'seer') return [...head, text('h3', 'Quem você quer investigar?'), targetButtons(v, 'night', () => true)];
@@ -140,7 +140,7 @@ function dayScreen(v) {
 }
 
 function endedScreen(v) {
-  const won = v.winner === 'villagers' ? 'Os aldeões venceram!' : 'Os lobisomens venceram!';
+  const won = v.winner === 'villagers' ? 'Os civis venceram!' : 'Os assassinos venceram!';
   return [text('div', won, 'win'), el('div', { className: 'card' }, text('h3', 'Papéis revelados'), playerList(v)),
     el('button', { className: 'secondary', textContent: 'Sair', onclick: () => { clearSession(); location.reload(); } })];
 }

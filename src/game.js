@@ -88,7 +88,7 @@ export function checkWinner(game) {
 function validateNightTarget(game, actor, targetId) {
   const target = requireAliveTarget(game, targetId);
   if (actor.role === 'wolf' && target.role === 'wolf') {
-    throw new Error('Lobisomens não podem escolher outro lobisomem.');
+    throw new Error('Assassinos não podem escolher outro assassino.');
   }
   if (actor.role === 'seer' && target.id === actor.id) {
     throw new Error('Você não pode investigar a si mesmo.');

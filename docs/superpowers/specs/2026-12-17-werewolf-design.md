@@ -23,10 +23,10 @@ Trapacear lendo o código/tráfego da página; jogo travar se alguém fechar o n
 
 ## Regras
 - Mínimo 5 jogadores. A anfitriã (quem criou a sala) inicia o jogo.
-- Papéis: 5–7 jogadores = 1 lobisomem; 8–11 = 2; 12+ = 3. Sempre 1 Vidente e 1 Médico; o resto são Aldeões.
-- Noite: lobisomens escolhem juntos uma vítima; Vidente investiga uma pessoa (vê se é lobisomem); Médico protege uma pessoa; pode se proteger, mas não pode proteger a mesma pessoa (nem ele mesmo) em duas noites seguidas. Celulares sem ação ficam escuros.
+- Papéis: 5–7 jogadores = 1 assassino; 8–11 = 2; 12+ = 3. Sempre 1 Investigador e 1 Anjo; o resto são Civis.
+- Noite: assassinos escolhem juntos uma vítima; Investigador investiga uma pessoa (vê se é assassino); Anjo protege uma pessoa; pode se proteger, mas não pode proteger a mesma pessoa (nem ele mesmo) em duas noites seguidas. Celulares sem ação ficam escuros.
 - Dia: o app anuncia quem morreu (ou que ninguém morreu). Discussão presencial. Votação no celular; mais votado é eliminado; empate = ninguém sai.
-- Vitória: aldeões vencem quando todos os lobisomens morrem; lobisomens vencem quando seu número iguala o dos aldeões. No fim, todos os papéis são revelados.
+- Vitória: civis vencem quando todos os assassinos morrem; assassinos vencem quando seu número iguala o dos civis. No fim, todos os papéis são revelados.
 
 ## Decisões técnicas (escolhas do Claude, não negociadas)
 - Servidor Node + WebSocket, estado da sala em memória, servidor como única fonte de verdade; cada cliente recebe só o que pode ver.

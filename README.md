@@ -16,11 +16,11 @@ Para jogar em rede local, abra `http://<IP-do-seu-PC>:3000` nos celulares (mesma
 
 1. Uma pessoa cria a sala e passa o código de 4 letras; os outros entram com o código (mínimo 5 jogadores).
 2. A anfitriã inicia. Cada celular mostra o papel secreto.
-3. **Noite:** todos fecham os olhos. Lobisomens escolhem a vítima, o Vidente investiga alguém, o Médico protege alguém (pode se proteger, mas não a mesma pessoa duas noites seguidas).
+3. **Noite:** todos fecham os olhos. Assassinos escolhem a vítima, o Investigador investiga alguém, o Anjo protege alguém (pode se proteger, mas não a mesma pessoa duas noites seguidas).
 4. **Dia:** o app anuncia quem morreu. Discutam pessoalmente e votem no celular; o mais votado sai (empate = ninguém).
-5. Aldeões vencem eliminando todos os lobisomens; lobisomens vencem ao igualar os aldeões.
+5. Civis vencem eliminando todos os assassinos; assassinos vencem ao igualar os civis.
 
-Lobisomens: 1 (5–7 jogadores), 2 (8–11), 3 (12+). Sempre 1 Vidente e 1 Médico.
+Assassinos: 1 (5–7 jogadores), 2 (8–11), 3 (12+). Sempre 1 Investigador e 1 Anjo.
 
 ## Publicar (hospedagem gratuita, ex.: Render)
 
