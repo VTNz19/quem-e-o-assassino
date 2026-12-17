@@ -1,6 +1,6 @@
 # Session Handover
 
-**Generated:** 2026-12-17T04:56:04Z
+**Generated:** 2026-12-17T05:03:57Z
 **Session ID:** b30182ea-f8cb-4fa0-9743-cfcff2096473
 **Project:** C:\Users\victo\werewolf
 
@@ -12,13 +12,14 @@
 |---------------|-------|
 | Branch        | `main` |
 | Remote        | none |
-| Last commit   | `a06276f` â€” feat: rename roles to civil, assassino, investigador and anjo |
-| Commit date   | 2026-12-17 01:55:59 -0300 |
+| Last commit   | `5e35bdd` â€” feat: add optional kamikaze role and rename game to Quem Ã© o Assassino? |
+| Commit date   | 2026-12-17 02:03:50 -0300 |
 | Commit author | Victor Teixeira Novaes |
 
 ### Recent Commits (last 10)
 
 ```
+5e35bdd feat: add optional kamikaze role and rename game to Quem Ã© o Assassino?
 a06276f feat: rename roles to civil, assassino, investigador and anjo
 3214a11 fix: harden server, names, rooms and client after review
 1ca73bb docs: add readme and deploy notes
@@ -28,7 +29,6 @@ a06276f feat: rename roles to civil, assassino, investigador and anjo
 dd3504e feat: add per-player filtered views
 43a380f feat: add immutable game engine
 4ae9671 chore: scaffold project and role distribution
-e01ccba docs: add werewolf design and implementation plan
 ```
 
 ---
@@ -58,7 +58,26 @@ none
 
 ### All files touched this session (last 10 commits)
 ```
-
+.claude/HANDOVER.md
+README.md
+docs/superpowers/specs/2026-12-17-werewolf-design.md
+package-lock.json
+package.json
+public/client.js
+public/index.html
+public/style.css
+src/game.js
+src/random.js
+src/roles.js
+src/rooms.js
+src/server.js
+src/view.js
+test/game.test.js
+test/hardening.test.js
+test/match.integration.test.js
+test/roles.test.js
+test/rooms.test.js
+test/view.test.js
 ```
 
 ---
@@ -75,28 +94,14 @@ no uncommitted changes
 
 *(Extracted from transcript â€” last 5 assistant responses)*
 
-- Atualizo o script de navegador para cobrir também a troca de aba (que antes ficava em loop) e rodo de novo.
-- Três execuções seguidas estáveis. Encerro os processos que iniciei, rodo a suíte completa e faço o commit.
-- O jogo está pronto e funciona, mas ainda não publiquei nada: isso exige uma conta no Render e a sua autorização.
+- Teste de integração da opção pelo WebSocket, e checo que ele falha quando o `option` é removido do servidor.
+- O teste falha sem o servidor tratar `option` e passa com ele: 64/64. Agora o cliente, o título e a documentação.
+- Verifico no navegador: a anfitriã liga a opção, os outros veem a caixa travada, e alguém recebe o Kamikaze.
+- Está bom. Rodo a suíte completa e faço o commit.
+- O Kamikaze entrou como opção do lobby e o título agora é **"Quem é o Assassino?"**. Os 64 testes passam, e joguei 3 partidas em 5 navegadores com a opção ligada. Está tudo commitado.
 
-Os 55 testes passam. Joguei partidas inteiras em 5 navegadores Edge isolados, simulando celular, e repeti 3 vezes depois das correções. Todos chegaram à tela final com os papéis revelado...
-- São 4 papéis (classes) no jogo:
-
-| Papel | O que faz | Time |
-|---|---|---|
-| **Aldeão** | Não tem ação à noite. Discute e vota de dia para eliminar suspeitos. | Aldeões |
-| **Lobisomem** | À noite escolhe uma vítima. Vê quem são os outros lobisomens e o que eles escolheram. Não pode escolher outro ...
-- Troquei os nomes dos papéis, e os 55 testes continuam passando. A mudança está commitada.
-
-| Antes | Agora |
-|---|---|
-| Aldeão | **Civil** |
-| Lobisomem | **Assassino** |
-| Vidente | **Investigador** |
-| Médico | **Anjo** |
-
-Os nomes mudaram em tudo que o jogador vê:
-- **Cartão de papel e telas:** ...
+**Como o Kamikaze funciona:**
+- **Menu:** no lobby há uma caixa "Incluir o Kamikaze (opcional)". Só a anfitriã conse...
 
 ---
 
